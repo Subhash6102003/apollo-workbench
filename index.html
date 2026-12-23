@@ -1,0 +1,383 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meridian — B2B Intelligence &amp; Outbound Workbench</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Instrument+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Navigation Rail -->
+    <aside class="nav-rail" aria-label="Workspace navigation">
+      <div class="rail-brand">
+        <svg viewBox="0 0 28 28" width="22" height="22" aria-hidden="true">
+          <rect x="2" y="3" width="24" height="4.5" fill="var(--c-ink)" />
+          <polygon points="3,10 19,10 25,14 19,18 3,18" fill="var(--c-olive)" />
+          <rect x="2" y="20.5" width="24" height="4.5" fill="var(--c-ink)" />
+        </svg>
+        <span class="brand-text">Meridian</span>
+      </div>
+
+      <nav class="rail-menu">
+        <button type="button" class="rail-item" data-view="home">
+          <span class="rail-icon" aria-hidden="true">&#9638;</span>
+          <span>Home</span>
+        </button>
+        <button type="button" class="rail-item is-active" data-view="people">
+          <span class="rail-icon" aria-hidden="true">&#9787;</span>
+          <span>People</span>
+        </button>
+        <button type="button" class="rail-item" data-view="companies">
+          <span class="rail-icon" aria-hidden="true">&#9635;</span>
+          <span>Companies</span>
+        </button>
+        <button type="button" class="rail-item" data-view="lists">
+          <span class="rail-icon" aria-hidden="true">&#9776;</span>
+          <span>Lists</span>
+          <span class="rail-count mono tabular" id="rail-lists-count">2</span>
+        </button>
+        <button type="button" class="rail-item" data-view="sequences">
+          <span class="rail-icon" aria-hidden="true">&#8644;</span>
+          <span>Sequences</span>
+          <span class="rail-count mono tabular" id="rail-seq-count">3</span>
+        </button>
+        <button type="button" class="rail-item" data-view="enrich">
+          <span class="rail-icon" aria-hidden="true">&#10023;</span>
+          <span>Enrich</span>
+        </button>
+      </nav>
+
+      <div class="rail-footer">
+        <button type="button" class="rail-item" data-view="settings">
+          <span class="rail-icon" aria-hidden="true">&#9881;</span>
+          <span>Credits &amp; API</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Column -->
+    <div class="main-col">
+      <!-- Top Global Bar -->
+      <header class="topbar">
+        <div class="search-global">
+          <span class="mono search-prefix">/</span>
+          <input
+            type="search"
+            id="global-search"
+            placeholder="Search people, titles, companies, or domains (Ctrl+K)..."
+            aria-label="Global search"
+          />
+          <kbd class="mono">Ctrl+K</kbd>
+        </div>
+
+        <div class="topbar-right">
+          <div class="credit-pill mono tabular" title="Email reveal = 1 credit, Mobile reveal = 8 credits">
+            <span class="dot-olive"></span>
+            <strong id="credit-balance">1,250</strong>
+            <span>credits</span>
+          </div>
+          <button type="button" class="btn btn-outline btn-sm" id="btn-export-top">
+            Export CSV
+          </button>
+          <div class="avatar-box mono" title="Demo Workspace">SM</div>
+        </div>
+      </header>
+
+      <!-- Active View Container -->
+      <main class="workspace" id="workspace">
+        <!-- View: People Search (Default) -->
+        <section id="view-people" class="view is-active" aria-label="People search">
+          <div class="split-search">
+            <!-- Faceted Filter Sidebar -->
+            <aside class="filter-pane" aria-label="Search filters">
+              <div class="filter-head">
+                <span class="mono">FILTERS</span>
+                <button type="button" class="link-btn mono" id="btn-clear-filters">Clear all</button>
+              </div>
+
+              <div class="filter-group">
+                <label class="filter-label">Seniority</label>
+                <div class="check-list" id="filter-seniority"></div>
+              </div>
+
+              <div class="filter-group">
+                <label class="filter-label">Industry</label>
+                <div class="check-list" id="filter-industry"></div>
+              </div>
+
+              <div class="filter-group">
+                <label class="filter-label">Location</label>
+                <div class="check-list" id="filter-location"></div>
+              </div>
+
+              <div class="filter-group">
+                <label class="filter-label">Email status</label>
+                <div class="check-list" id="filter-status"></div>
+              </div>
+
+              <div class="filter-group">
+                <label class="check-item toggle-row">
+                  <input type="checkbox" id="filter-intent" />
+                  <span>High buying intent only</span>
+                </label>
+              </div>
+            </aside>
+
+            <!-- Results Grid -->
+            <div class="results-pane">
+              <div class="results-bar">
+                <div class="results-summary">
+                  <h1>People</h1>
+                  <span class="mono count-pill tabular" id="people-count">14 matched</span>
+                </div>
+
+                <div class="bulk-bar" id="bulk-bar" hidden>
+                  <span class="mono tabular"><strong id="bulk-count">0</strong> selected</span>
+                  <button type="button" class="btn btn-sm btn-outline" id="bulk-reveal">Reveal emails</button>
+                  <button type="button" class="btn btn-sm btn-outline" id="bulk-list">Save to list</button>
+                  <button type="button" class="btn btn-sm btn-olive" id="bulk-seq">Add to sequence</button>
+                </div>
+              </div>
+
+              <div class="table-wrap">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th class="col-check"><input type="checkbox" id="select-all-people" aria-label="Select all" /></th>
+                      <th>Contact</th>
+                      <th>Company</th>
+                      <th>Email (1 cr)</th>
+                      <th>Mobile (8 cr)</th>
+                      <th>Location</th>
+                      <th>Intent</th>
+                    </tr>
+                  </thead>
+                  <tbody id="people-tbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- View: Companies -->
+        <section id="view-companies" class="view" aria-label="Company search">
+          <div class="page-pad">
+            <div class="results-bar">
+              <div class="results-summary">
+                <h1>Companies</h1>
+                <span class="mono count-pill tabular" id="companies-count">8 accounts</span>
+              </div>
+              <span class="mono meta-note">Firmographics + technographics + live intent signals</span>
+            </div>
+            <div class="table-wrap">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Account</th>
+                    <th>Industry</th>
+                    <th>Employees</th>
+                    <th>Funding</th>
+                    <th>Tech stack</th>
+                    <th>Intent</th>
+                  </tr>
+                </thead>
+                <tbody id="companies-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- View: Home / Dashboard -->
+        <section id="view-home" class="view" aria-label="Workspace overview">
+          <div class="page-pad">
+            <div class="results-bar">
+              <div class="results-summary">
+                <h1>Command overview</h1>
+                <span class="mono count-pill">DEMO WORKSPACE</span>
+              </div>
+            </div>
+
+            <div class="kpi-strip">
+              <article class="kpi-box">
+                <span class="mono kpi-label">INDEXED CONTACTS</span>
+                <strong class="tabular" id="kpi-contacts">14</strong>
+                <span class="mono kpi-sub">Seeded B2B sample</span>
+              </article>
+              <article class="kpi-box">
+                <span class="mono kpi-label">EMAILS REVEALED</span>
+                <strong class="tabular" id="kpi-revealed">0</strong>
+                <span class="mono kpi-sub">1 credit per reveal</span>
+              </article>
+              <article class="kpi-box">
+                <span class="mono kpi-label">ACTIVE SEQUENCES</span>
+                <strong class="tabular" id="kpi-sequences">2</strong>
+                <span class="mono kpi-sub">Multi-step cadence</span>
+              </article>
+              <article class="kpi-box">
+                <span class="mono kpi-label">CREDITS REMAINING</span>
+                <strong class="tabular" id="kpi-credits">1,250</strong>
+                <span class="mono kpi-sub">Shared team pool</span>
+              </article>
+            </div>
+
+            <div class="home-grid">
+              <div class="panel-card">
+                <div class="panel-card-head mono">
+                  <span>RECENT ACTIVITY</span>
+                  <span>LIVE LOG</span>
+                </div>
+                <ul class="activity-list mono" id="activity-log">
+                  <li><span>SYS</span> Loaded 14 verified B2B decision-makers &amp; 8 accounts.</li>
+                  <li><span>SEQ</span> "Founders Q4 Outbound" active — 38.4% open rate.</li>
+                </ul>
+              </div>
+
+              <div class="panel-card">
+                <div class="panel-card-head mono">
+                  <span>ARCHITECTURE SNAPSHOT</span>
+                  <span>APOLLO CLONE</span>
+                </div>
+                <div class="arch-list">
+                  <div><strong>Search layer</strong><span>Client-side faceted index (swap for Elasticsearch / Meilisearch)</span></div>
+                  <div><strong>Waterfall enrich</strong><span>Primary DB → MX/SMTP check → External fallback providers</span></div>
+                  <div><strong>Credit ledger</strong><span>Atomic debit per email (1 cr) &amp; mobile (8 cr) reveal</span></div>
+                  <div><strong>Sequence engine</strong><span>Queue + reply webhook + sending domain throttle</span></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- View: Lists -->
+        <section id="view-lists" class="view" aria-label="Saved lists">
+          <div class="page-pad">
+            <div class="results-bar">
+              <div class="results-summary">
+                <h1>Saved lists</h1>
+                <span class="mono count-pill tabular" id="lists-total">2 lists</span>
+              </div>
+              <form class="inline-form" id="form-new-list">
+                <input type="text" id="new-list-name" placeholder="New list name..." required />
+                <button type="submit" class="btn btn-olive btn-sm">Create list</button>
+              </form>
+            </div>
+            <div class="lists-grid" id="lists-grid"></div>
+          </div>
+        </section>
+
+        <!-- View: Sequences -->
+        <section id="view-sequences" class="view" aria-label="Outbound sequences">
+          <div class="page-pad">
+            <div class="results-bar">
+              <div class="results-summary">
+                <h1>Sequences</h1>
+                <span class="mono count-pill tabular" id="seq-total">3 cadences</span>
+              </div>
+            </div>
+            <div class="seq-stack" id="sequences-stack"></div>
+          </div>
+        </section>
+
+        <!-- View: Waterfall Enrich -->
+        <section id="view-enrich" class="view" aria-label="Data enrichment">
+          <div class="page-pad">
+            <div class="results-bar">
+              <div class="results-summary">
+                <h1>Waterfall enrichment</h1>
+                <span class="mono count-pill">SIMULATED PIPELINE</span>
+              </div>
+            </div>
+
+            <div class="enrich-grid">
+              <div class="panel-card">
+                <div class="panel-card-head mono">
+                  <span>INPUT RECORD</span>
+                  <span>POST /api/v1/people/match</span>
+                </div>
+                <form class="enrich-form" id="enrich-form">
+                  <label>
+                    <span class="mono">Full name</span>
+                    <input type="text" id="enrich-name" value="Rohan Kulkarni" required />
+                  </label>
+                  <label>
+                    <span class="mono">Company domain</span>
+                    <input type="text" id="enrich-domain" value="kaveripay.io" required />
+                  </label>
+                  <button type="submit" class="btn btn-olive">Run waterfall match (1 cr)</button>
+                </form>
+              </div>
+
+              <div class="panel-card">
+                <div class="panel-card-head mono">
+                  <span>PROVIDER WATERFALL</span>
+                  <span id="enrich-state">IDLE</span>
+                </div>
+                <div class="waterfall-steps" id="waterfall-steps">
+                  <div class="wf-step" data-step="1"><span class="mono">01</span> <strong>Meridian Primary Index</strong> <span class="wf-status mono">waiting</span></div>
+                  <div class="wf-step" data-step="2"><span class="mono">02</span> <strong>Domain MX &amp; Pattern Check</strong> <span class="wf-status mono">waiting</span></div>
+                  <div class="wf-step" data-step="3"><span class="mono">03</span> <strong>SMTP Handshake Verify</strong> <span class="wf-status mono">waiting</span></div>
+                  <div class="wf-step" data-step="4"><span class="mono">04</span> <strong>Fallback Provider B (Enrich)</strong> <span class="wf-status mono">waiting</span></div>
+                </div>
+                <div class="enrich-result mono" id="enrich-result" hidden></div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- View: Settings & Credits -->
+        <section id="view-settings" class="view" aria-label="Credits and API settings">
+          <div class="page-pad">
+            <div class="results-bar">
+              <div class="results-summary">
+                <h1>Credits &amp; API</h1>
+              </div>
+            </div>
+            <div class="home-grid">
+              <div class="panel-card">
+                <div class="panel-card-head mono"><span>CREDIT RULES</span><span>USAGE</span></div>
+                <div class="arch-list">
+                  <div><strong>Verified email reveal</strong><span class="mono">1 credit</span></div>
+                  <div><strong>Direct mobile number</strong><span class="mono">8 credits</span></div>
+                  <div><strong>Waterfall match API</strong><span class="mono">1 credit</span></div>
+                  <div><strong>Top up demo wallet</strong><button type="button" class="btn btn-outline btn-sm" id="btn-topup">+500 credits</button></div>
+                </div>
+              </div>
+              <div class="panel-card">
+                <div class="panel-card-head mono"><span>CREDIT LEDGER</span><span>RECENT DEBITS</span></div>
+                <ul class="activity-list mono" id="credit-ledger">
+                  <li><span>+1250</span> Initial workspace allocation</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Slide-Out Contact Inspector Drawer -->
+  <aside id="contact-drawer" class="drawer" aria-label="Contact details" hidden>
+    <div class="drawer-head">
+      <div>
+        <h2 id="drawer-name">—</h2>
+        <p id="drawer-title" class="meta-note">—</p>
+      </div>
+      <button type="button" class="btn btn-outline btn-sm" id="drawer-close" aria-label="Close drawer">&times;</button>
+    </div>
+    <div class="drawer-body" id="drawer-body"></div>
+  </aside>
+
+  <!-- Toast notifications -->
+  <div id="toast-stack" class="toast-stack" aria-live="polite"></div>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
